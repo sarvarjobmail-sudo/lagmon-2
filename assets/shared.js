@@ -90,6 +90,9 @@
     reset: function () { write(fresh()); }
   };
 
+  // the name must never stay hidden: if a slow phone stalls the drawing, show it finished
+  setTimeout(function () { document.querySelectorAll(".nl.draw").forEach(function (n) { n.classList.remove("draw"); }); }, 1900);
+
   w.LM = { ROOT: ROOT, CATS: CATS, MENU: MENU, byId: byId, som: som, img: img, icon: icon, esc: esc, toast: toast, lettering: lettering, live: live, calm: calm,
     PHONE: "+998991168050", PHONE_TXT: "+998 99 116 80 50", TG: "https://t.me/Lagmon_2", IG: "https://www.instagram.com/lagmon_2/" };
 })(window);
