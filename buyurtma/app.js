@@ -5,7 +5,7 @@
   if (LIVE) document.body.classList.add("in");
   $("big").innerHTML = LM.lettering("Lag‘mon 2", { draw: true });
 
-  var FEE = 10000, cart = [], order = null, timer = 0, how = "home", pay = "cash";
+  var FEE = 5000, cart = [], order = null, timer = 0, how = "home", pay = "cash";
   var HOT = ["Achchiqsiz", "Yengil", "O‘rtacha", "Achchiq", "Juda achchiq"], HOTC = ["#5d8a2c", "#d98a1f", "#df6420", "#d42c1f", "#a01208"];
   var THICK = [["Ingichka", 3], ["O‘rtacha", 6], ["Keng", 11]];
   var EX = [{ id: "beef", name: "Qo‘shimcha go‘sht", price: 15000 }, { id: "egg", name: "Tuxum", price: 5000 }, { id: "herb", name: "Ko‘proq ko‘kat", price: 0 }];
