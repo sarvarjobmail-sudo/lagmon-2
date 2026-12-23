@@ -34,13 +34,18 @@
   function cat(c) { return lang === "uz" ? c.name : CAT[lang][c.id]; }
 
   var wheel = $("wheel"), M = LM.MENU, now = 0, figs = [];
-  wheel.innerHTML = M.map(function (m, i) { return '<figure data-i="' + i + '"><img src="' + LM.img(m.id) + '" width="900" height="900" alt=""' + (i > 1 ? ' loading="lazy"' : "") + "></figure>"; }).join("");
+  wheel.innerHTML = M.map(function (m, i) { return '<figure data-i="' + i + '"><img src="' + LM.img(m.id, i ? 1 : 0) + '" width="900" height="900" alt=""></figure>'; }).join("");
   figs = [].slice.call(wheel.children);
+  /* plates start as small pictures; the sharp one loads only when it is next in line, so slow phones are not flooded */
+  var sharp = { 0: 1 };
+  function load(i) { if (!M[i] || sharp[i]) return; sharp[i] = 1; var p = new Image(); p.onload = function () { figs[i].firstChild.src = p.src; }; p.src = LM.img(M[i].id); }
+  function near() { load(now); load(now + 1); load(now - 1); }
+  if (figs[0].firstChild.complete) setTimeout(near, 0); else figs[0].firstChild.onload = near;
   $("prev").innerHTML = LM.icon("arrow-left"); $("next").innerHTML = LM.icon("arrow-right");
 
   /* ---------- words ---------- */
   function words() {
-    var u = UI[lang]; document.documentElement.lang = lang;
+    var u = UI[lang], open = [].map.call(document.querySelectorAll("#cats details[open]"), function (d) { return d.dataset.id; }); document.documentElement.lang = lang;
     $("langs").innerHTML = Object.keys(UI).map(function (k) { return '<button type="button" lang="' + k + '" data-l="' + k + '" aria-pressed="' + (k === lang) + '" aria-label="' + UI[k].full + '">' + UI[k].short + "</button>"; }).join("");
     if (stol) { var tb = $("table"), sp = tb.querySelector("span"); sp.textContent = u.table; if (lang === "uz") tb.appendChild(sp); else tb.insertBefore(sp, tb.firstChild); }
     $("hint").innerHTML = LM.icon("hand-grabbing", "s") + u.turn;
@@ -50,9 +55,10 @@
     $("tabs").innerHTML = LM.CATS.map(function (c, i) { return '<a href="#c-' + c.id + '"' + (i ? "" : ' class="on"') + ">" + cat(c) + "</a>"; }).join("");
     $("cats").innerHTML = LM.CATS.map(function (c) {
       return '<section class="cat" id="c-' + c.id + '"><h2>' + cat(c) + "</h2>" + M.filter(function (m) { return m.cat === c.id; }).map(function (m) {
-        return '<details name="dish" data-id="' + m.id + '"><summary><img src="' + LM.img(m.id, 1) + '" width="64" height="64" alt="" loading="lazy"><b>' + name(m) + '</b><span class="num">' + som(m.price) + '</span></summary><div class="big"><img data-src="' + LM.img(m.id) + '" width="900" height="900" alt="' + LM.esc(name(m)) + '"><p>' + desc(m) + "</p></div></details>";
+        return '<details data-id="' + m.id + '"><summary><img src="' + LM.img(m.id, 1) + '" width="64" height="64" alt="" loading="lazy"><b>' + name(m) + '</b><span class="num">' + som(m.price) + '</span></summary><div class="big"><img data-src="' + LM.img(m.id) + '" width="900" height="900" alt="' + LM.esc(name(m)) + '"><p>' + desc(m) + "</p></div></details>";
       }).join("") + "</section>";
     }).join("");
+    open.forEach(function (id) { document.querySelector('#cats [data-id="' + id + '"]').open = true; });
     say(); spy();
   }
   function say(move) {
@@ -71,7 +77,7 @@
       f.firstChild.style.transform = "translate3d(" + (-d * 6).toFixed(1) + "%," + (a * a * 14).toFixed(1) + "%,0) rotate(" + (d * 48).toFixed(1) + "deg) scale(" + (1 - a * .26).toFixed(3) + ")";
       f.firstChild.style.opacity = (1 - Math.min(1, a) * .45).toFixed(2);
     });
-    if (i !== now) { now = i; say(true); }
+    if (i !== now) { now = i; say(true); near(); }
   }
   function size() { W = figs[0].getBoundingClientRect().width || 1; wheel.scrollLeft = now * W; roll(); }
   /* goal remembers where the arrows are heading, so quick taps add up and an interrupted turn still lands */
@@ -96,20 +102,24 @@
   }); });
 
   /* ---------- list ---------- */
-  document.addEventListener("toggle", function (e) { var d = e.target; if (d.tagName !== "DETAILS" || !d.open) return; var im = d.querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } document.querySelectorAll("details[open]").forEach(function (o) { if (o !== d) o.open = false; }); }, true);
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d.tagName !== "DETAILS" || !d.open) return; var im = d.querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }, true);
   $("langs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; lang = b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (x) {} words(); document.querySelector('[data-l="' + lang + '"]').focus({ preventScroll: true }); });
-  /* the lit tab follows the section on screen; the end of the page counts as the last section */
-  var eye = null, end = null;
+  /* the lit tab follows the section on screen; the end of the page counts as the last section.
+     A tapped tab stays lit until the guest scrolls by hand. */
+  var eye = null, end = null, held = false;
+  $("tabs").addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) { held = true; lit(a.hash.slice(1)); } });
+  ["pointerdown", "wheel", "keydown"].forEach(function (t) { addEventListener(t, function () { held = false; }, { capture: true, passive: true }); });
   function lit(id) { document.querySelectorAll(".tabs a").forEach(function (a) { var on = a.hash === "#" + id; if (on && !a.classList.contains("on")) $("tabs").scrollTo({ left: a.offsetLeft - 16, behavior: still ? "auto" : "smooth" }); a.classList.toggle("on", on); }); }
   function spy() {
     if (eye) { eye.disconnect(); end.disconnect(); } if (!("IntersectionObserver" in window)) return;
     var cs = [].slice.call(document.querySelectorAll(".cat")), seen = {}, bottom = false;
-    function pick() { var on = bottom && scrollY > 40 ? cs[cs.length - 1] : cs.filter(function (c) { return seen[c.id]; })[0]; if (on) lit(on.id); }
+    function pick() { if (held) return; var on = bottom && scrollY > 40 ? cs[cs.length - 1] : cs.filter(function (c) { return seen[c.id]; })[0]; if (on) lit(on.id); }
     eye = new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; }); pick(); }, { rootMargin: "-80px 0px -70% 0px" });
     end = new IntersectionObserver(function (es) { bottom = es[0].isIntersecting; pick(); });
     cs.forEach(function (c) { eye.observe(c); }); end.observe($("note"));
   }
 
   $("table").innerHTML = stol ? LM.lettering(String(stol), { draw: true, gold: true }) + "<span></span>" : LM.lettering("Lag‘mon 2", { draw: true });
+  $("table").classList.toggle("none", !stol);
   words(); size(); addEventListener("resize", size);
 })();

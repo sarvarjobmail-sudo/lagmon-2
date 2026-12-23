@@ -14,14 +14,15 @@
 <link rel="icon" href="../../assets/img/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="../../assets/base.css">
 <style>
   body{background:#181818;overflow-x:hidden}
   .top{max-width:1200px;margin:0 auto;padding:32px 16px 24px;display:grid;gap:24px}
   .top h1{font-size:36px;line-height:40px;max-width:680px}
   .top p{font-size:18px;line-height:28px;color:var(--mute);margin-top:8px;max-width:680px}
-  .do{display:flex;gap:8px;align-items:center}
+  .do{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  @media (max-width:379px){.do .step,.do .btn{flex:1 1 100%}}
   .do .btn{padding-inline:16px;gap:8px;white-space:nowrap}
   .step{display:flex;align-items:center;background:var(--s3);border-radius:16px;min-height:56px;padding:4px}
   .step button{width:48px;height:48px;border-radius:12px;display:grid;place-items:center}
@@ -50,7 +51,7 @@
     body{background:none}
     .top,.toast{display:none!important}
     .grid{display:block;padding:0;max-width:none;font-size:0}
-    .card{display:inline-block;vertical-align:top;width:105mm;height:148.4mm;border-radius:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .card{display:inline-block;vertical-align:top;width:50%;height:auto;aspect-ratio:105/148.4;border-radius:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .card::after{content:"";position:absolute;inset:0;border:.2mm dashed #8b847b}
     .card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
@@ -82,7 +83,9 @@
     return'<a class="card" href="'+url(t)+'" aria-label="'+t+' stol menyusi"><span class="no">'+LM.lettering(String(t),{gold:true})+'<span>stol</span></span><img class="lg" src="../../assets/img/logo.png" width="512" height="512" alt=""><img class="art" src="../../assets/img/karta.jpg" width="1240" height="712" alt=""><span class="qr">'+code(url(t))+'</span><span class="shade"></span><span class="say">Kamerani tuting, menyu ochiladi<small>Наведите камеру, откроется меню</small></span></a>';
   }
   function draw(){var h="";for(var i=1;i<=n;i++)h+=card(i);$("grid").innerHTML=h;$("count").textContent=n+" ta stol";$("less").disabled=n<=1;$("more").disabled=n>=60}
-  $("less").onclick=function(){n--;draw()};$("more").onclick=function(){n++;draw()};$("print").onclick=function(){print()};
+  $("less").onclick=function(){n--;draw()};$("more").onclick=function(){n++;draw()};
+  /* browsers inside Telegram and Instagram ignore print(); say so instead of doing nothing */
+  $("print").onclick=function(){var ok=false;addEventListener("beforeprint",function(){ok=true},{once:true});try{print()}catch(e){}setTimeout(function(){if(!ok)LM.toast("Chop etish uchun sahifani Chrome yoki Safari’da oching")},1500)};
   draw();
 })();
 </script>
