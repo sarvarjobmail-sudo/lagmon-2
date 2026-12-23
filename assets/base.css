@@ -1,0 +1,44 @@
+/* Lag'mon 2: shared tokens, type styles and controls */
+:root{
+  --black:#000; --s1:#181818; --s2:#1f1f1f; --s3:#272727; --s4:#313131;
+  --ink:#fff8ec; --mute:#b8ad9b; --line:rgba(255,248,236,.14);
+  --noodle:#f3c566; --chili:#d42c1f; --chili-dk:#b02116; --herb:#7fae45;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:400 16px/24px var(--font);color:var(--ink);background:var(--black);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{text-wrap:balance;font-weight:600}
+p{text-wrap:pretty}
+.i{width:24px;height:24px;flex:none;fill:currentColor;display:block}
+.i.s{width:20px;height:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--noodle);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:16px 24px;border-radius:16px;
+  font-weight:600;font-size:16px;line-height:24px;text-decoration:none;text-align:center;transition:transform .5s var(--ease),background-color .3s var(--ease),opacity .3s var(--ease)}
+.btn.red{background:var(--chili);color:#fff}
+.btn.dark{background:var(--s3);color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+@media (hover:hover){.btn.red:hover{background:var(--chili-dk)}.btn.dark:hover{background:var(--s4)}}
+
+/* noodle lettering */
+.nl{display:block;width:100%;height:auto;overflow:visible}
+.nl path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.2}
+.nl.draw path{stroke-dashoffset:1.001;opacity:0;animation:pullin var(--d,.5s) var(--ease) var(--w,0s) forwards}
+@keyframes pullin{0%{stroke-dashoffset:1.001;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;pointer-events:none;
+  width:max-content;max-width:min(88vw,400px);text-align:center;font-size:14px;line-height:20px;font-weight:500;background:var(--ink);color:#181818;padding:12px 16px;border-radius:12px;transition:transform .5s var(--ease),opacity .3s var(--ease);z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}

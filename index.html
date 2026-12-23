@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lag‘mon 2 | Menyu, dastavka, manzil</title>
+<meta name="description" content="Lag‘mon 2 kafesi. Menyu va narxlar, dastavka uchun telefon, Telegram va manzil bitta sahifada.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Lag‘mon 2 | Haqiqiy ta’m">
+<meta property="og:description" content="Menyu, dastavka va manzil bitta sahifada.">
+<meta property="og:image" content="https://sarvarjobmail-sudo.github.io/lagmon-2/assets/img/share.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero-bowl.webp">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  body{overflow-x:hidden}
+  #embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;width:100%;max-width:480px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom))}
+
+  /* opening */
+  .who{position:relative;z-index:4;display:flex;align-items:center;gap:12px;padding-top:16px;text-decoration:none;width:max-content}
+  .who img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--noodle)}
+  .who b{display:block;font-weight:600;font-size:16px;line-height:24px}
+  .who span{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+  .scene{position:relative;height:clamp(300px,43svh,400px);margin:-48px -16px 0}
+  .bowl{position:absolute;left:50%;bottom:0;width:min(96%,420px);transform:translateX(-50%);aspect-ratio:1040/600}
+  .bowl img{width:100%;height:100%}
+  .front{position:absolute;left:50%;bottom:0;width:min(96%,420px);transform:translateX(-50%);aspect-ratio:1040/600;pointer-events:none;z-index:2;
+    background:url(assets/img/hero-bowl.webp) center/100% 100%;
+    -webkit-mask:radial-gradient(ellipse 25% 25% at 51% 47%,#000 74%,transparent 100%);mask:radial-gradient(ellipse 25% 25% at 51% 47%,#000 74%,transparent 100%)}
+  #noodles{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .hit{position:absolute;z-index:3;left:26%;right:26%;top:20%;bottom:34%;cursor:grab;touch-action:none}
+  .hit:active{cursor:grabbing}
+  .hint{position:absolute;z-index:3;left:calc(50% + 92px);top:46%;display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink);pointer-events:none;transition:opacity .3s var(--ease);animation:tug 2.4s var(--ease) infinite}
+  .hint .i{color:var(--noodle)}
+  .hint.off{opacity:0}
+  @keyframes tug{0%,30%{transform:none}55%{transform:translateX(12px)}100%{transform:none}}
+  h1{margin:4px auto 0;max-width:400px}
+  .tag{text-align:center;font-size:18px;line-height:28px;font-weight:500;margin-top:8px}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .acts .red{grid-column:1/-1}
+  .acts .btn{padding-inline:12px}
+
+  /* choose for me */
+  .pick{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;margin-top:48px;text-align:left}
+  .pick h2{font-size:24px;line-height:32px}
+  .pick p{color:var(--mute);margin-top:4px}
+  .pick .btn{padding:12px 16px;min-height:48px}
+
+  /* menu */
+  .menu{margin-top:64px}
+  .menu>h2{font-size:36px;line-height:40px}
+  .menu>p{color:var(--mute);margin-top:8px}
+  .star{position:relative;display:block;width:100%;text-align:left;margin-top:16px}
+  .star img{width:100%;aspect-ratio:1/.8;object-fit:cover;object-position:50% 45%}
+  .star div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:-24px;position:relative}
+  .star strong{font-size:30px;line-height:36px;font-weight:600}
+  .star .num{font-size:20px;line-height:28px;font-weight:600;color:var(--noodle);white-space:nowrap}
+  .star p{color:var(--mute);margin-top:4px}
+  details{background:var(--s1);border-radius:24px;margin-top:12px;overflow:hidden}
+  .menu .star+details{margin-top:32px}
+  summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:8px 24px 8px 8px;min-height:80px;-webkit-tap-highlight-color:transparent}
+  summary::-webkit-details-marker{display:none}
+  summary img{width:64px;height:64px;border-radius:16px;object-fit:cover;background:#000}
+  summary h3{flex:1;font-size:18px;line-height:28px}
+  summary .i{color:var(--noodle);transition:transform .5s var(--ease)}
+  details[open] summary .i{transform:rotate(180deg)}
+  .rows{padding:0 8px 8px}
+  .row{display:grid;grid-template-columns:80px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;padding:8px 16px 8px 0;border-radius:16px;transition:background-color .3s var(--ease)}
+  .row img{width:80px;height:80px;border-radius:16px;object-fit:cover;background:#000}
+  .row b{display:block;font-weight:600}
+  .row small{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+  .row .num{font-weight:600;white-space:nowrap}
+  @media (hover:hover){.row:hover{background:var(--s3)}}
+  .row:active{background:var(--s3)}
+
+  /* place */
+  .place{margin-top:64px;background:var(--chili);color:#fff;border-radius:24px;padding:24px}
+  .place h2{font-size:30px;line-height:36px}
+  .place p{margin-top:8px;font-size:18px;line-height:28px;font-weight:500}
+  .place small{display:block;margin-top:8px;font-size:14px;line-height:20px}
+  .place .btn{margin-top:24px;background:#fff8ec;color:#181818}
+  footer{margin-top:40px;text-align:center;font-size:14px;line-height:20px;color:var(--mute)}
+  footer .btn{margin-bottom:24px}
+
+  /* dish sheet */
+  dialog{border:0;color:var(--ink);background:#000;width:100%;max-width:480px;margin:auto auto 0;border-radius:24px 24px 0 0;padding:0 16px calc(24px + env(safe-area-inset-bottom));max-height:94svh;overflow:auto;box-shadow:0 0 0 1px var(--line)}
+  dialog::backdrop{background:rgba(0,0,0,.72)}
+  dialog[open]{animation:up .6s var(--ease)}
+  dialog[open]::backdrop{animation:fade .3s var(--ease)}
+  @keyframes up{from{transform:translateY(48px);opacity:0}}
+  @keyframes fade{from{opacity:0}}
+  .dish{position:relative;margin:0 -16px}
+  .dish img{width:100%;aspect-ratio:1/.86;object-fit:cover}
+  dialog[open] .dish img{animation:serve .9s var(--ease)}
+  @keyframes serve{from{transform:scale(.82) rotate(-7deg);opacity:0}}
+  .shut{position:absolute;right:16px;top:16px;width:48px;height:48px;border-radius:50%;background:var(--s3);display:grid;place-items:center}
+  dialog .lead{color:var(--noodle);font-size:14px;line-height:20px;font-weight:600}
+  dialog h2{font-size:36px;line-height:40px}
+  dialog p{color:var(--mute);margin-top:4px}
+  dialog .cost{font-size:24px;line-height:32px;font-weight:600;margin-top:12px}
+  dialog .acts{margin-top:24px}
+  @media (min-width:700px){dialog{margin:auto;border-radius:24px}.scene{height:440px;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}.bowl,.front{width:460px}}
+</style>
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+<main class="wrap">
+
+  <a class="who" href="https://www.instagram.com/lagmon_2/" rel="noopener">
+    <img src="assets/img/logo.webp" width="64" height="64" alt="Lag‘mon 2 logotipi">
+    <span style="color:inherit"><b>@lagmon_2</b><span>Kafe va dastavka</span></span>
+  </a>
+
+  <div class="scene">
+    <div class="bowl"><img src="assets/img/hero-bowl.webp" width="1040" height="600" alt="Bir kosa lag‘mon: go‘sht, qalampir va ko‘kat bilan"></div>
+    <canvas id="noodles" aria-hidden="true"></canvas>
+    <div class="front" aria-hidden="true"></div>
+    <div class="hit" id="hit"></div>
+    <div class="hint" id="hint" aria-hidden="true"></div>
+  </div>
+
+  <h1 id="name"></h1>
+  <p class="tag">Haqiqiy ta’m. Uyingizga ham yetkazamiz.</p>
+
+  <nav class="acts" aria-label="Bog‘lanish">
+    <a class="btn red" href="tel:+998991168050"><svg class="i"><use href="assets/icons.svg#phone"/></svg>Dastavka: 99 116 80 50</a>
+    <a class="btn dark" href="https://t.me/Lagmon_2" rel="noopener"><svg class="i"><use href="assets/icons.svg#telegram-logo"/></svg>Telegram</a>
+    <a class="btn dark" href="https://www.instagram.com/lagmon_2/" rel="noopener"><svg class="i"><use href="assets/icons.svg#instagram-logo"/></svg>Instagram</a>
+  </nav>
+
+  <section class="pick" aria-labelledby="pickh">
+    <div><h2 id="pickh">Nima yeyishni bilmayapsizmi?</h2><p>Lag‘monni torting, taomni o‘zi tanlaydi.</p></div>
+    <button class="btn dark" type="button" id="pull">Tortish</button>
+  </section>
+
+  <section class="menu" aria-labelledby="menyu">
+    <h2 id="menyu">Menyu</h2>
+    <p>Taomni bosing, kattaroq ko‘ring.</p>
+    <button class="star" type="button" data-dish="qurtoba">
+      <img src="assets/img/qurtoba.webp" width="900" height="900" loading="lazy" alt="Qurtoba: non ustida mol go‘shti">
+      <div><strong>Qurtoba</strong><span class="num">70 000 so‘m</span></div>
+      <p>Yupqa non ustida mol go‘shti, piyoz va ko‘kat</p>
+    </button>
+    <div id="groups"></div>
+  </section>
+
+  <section class="place" aria-labelledby="manzil">
+    <h2 id="manzil">Bizni topish oson</h2>
+    <p>Puskaydan Zorliqga ketish yo‘lida</p>
+    <a class="btn" href="https://t.me/Lagmon_2" rel="noopener"><svg class="i"><use href="assets/icons.svg#map-pin"/></svg>Lokatsiyani so‘rash</a>
+  </section>
+
+  <footer>
+    <button class="btn dark" type="button" id="share" style="width:100%"><svg class="i"><use href="assets/icons.svg#paper-plane-tilt"/></svg>Do‘stga yuborish</button>
+    <p>Lag‘mon 2. Namuna sahifa: narxlar va rasmlar haqiqiysiga almashtiriladi.</p>
+  </footer>
+</main>
+
+<dialog id="sheet" aria-labelledby="dname">
+  <div class="dish"><img id="dimg" alt=""><button class="shut" type="button" id="shut" aria-label="Yopish"><svg class="i"><use href="assets/icons.svg#x"/></svg></button></div>
+  <div class="lead" id="dlead"></div>
+  <h2 id="dname"></h2><p id="ddesc"></p><div class="cost num" id="dcost"></div>
+  <div class="acts">
+    <a class="btn red" href="tel:+998991168050"><svg class="i"><use href="assets/icons.svg#phone"/></svg>Qo‘ng‘iroq qilib buyurtma</a>
+    <button class="btn dark" type="button" id="dtg"><svg class="i"><use href="assets/icons.svg#telegram-logo"/></svg>Telegram</button>
+    <button class="btn dark" type="button" id="again"><svg class="i"><use href="assets/icons.svg#arrows-clockwise"/></svg>Boshqasi</button>
+  </div>
+</dialog>
+
+<script src="assets/shared.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+<script src="assets/noodles.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  $("name").innerHTML=LM.lettering("Lag‘mon 2",{draw:true});
+
+  /* menu groups */
+  $("groups").innerHTML=LM.CATS.map(function(c,i){
+    var it=LM.MENU.filter(function(m){return m.cat===c.id});
+    return '<details'+(i===0?" open":"")+'><summary><img src="'+LM.img(it[0].id,1)+'" width="64" height="64" alt="" loading="lazy"><h3>'+c.name+'</h3>'+LM.icon("caret-down")+'</summary><div class="rows">'+
+      it.map(function(m){return '<button class="row" type="button" data-dish="'+m.id+'"><img src="'+LM.img(m.id,1)+'" width="80" height="80" alt="" loading="lazy"><span><b>'+m.name+'</b><small>'+m.desc+'</small></span><span class="num">'+LM.som(m.price)+'</span></button>'}).join("")+'</div></details>';
+  }).join("");
+
+  /* dish sheet */
+  var sheet=$("sheet"),cur=null,last=null;
+  function show(id,picked){
+    var m=LM.byId[id];cur=m;
+    $("dimg").src=LM.img(id);$("dimg").alt=m.name;$("dname").textContent=m.name;$("ddesc").textContent=m.desc;$("dcost").textContent=LM.som(m.price)+" so‘m";
+    $("dlead").textContent=picked?"Lag‘mon siz uchun tanladi":"";$("again").style.display=picked?"":"none";$("dtg").style.gridColumn=picked?"":"1/-1";
+    if(sheet.open){var im=$("dimg");im.style.animation="none";im.offsetWidth;im.style.animation=""}else sheet.showModal();
+  }
+  var pool=["lagmon","qovurma","qurtoba","tovada","shashlik","barak"];
+  function pick(){var p=pool.filter(function(i){return i!==last});last=p[Math.floor(Math.random()*p.length)];show(last,true)}
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-dish]");if(b)show(b.getAttribute("data-dish"))});
+  $("shut").onclick=function(){sheet.close()};
+  sheet.addEventListener("click",function(e){if(e.target===sheet)sheet.close()});
+  $("again").onclick=pick;
+
+  function copy(t){return navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t):Promise.reject()}
+  $("dtg").onclick=function(){
+    var msg="Assalomu alaykum! "+cur.name+" buyurtma qilmoqchi edim.";
+    copy(msg).then(function(){LM.toast("Xabar nusxalandi. Telegramda joylab yuboring.")},function(){LM.toast("Telegramda yozing: "+cur.name)});
+    sheet.close();setTimeout(function(){location.href=LM.TG},1400);
+  };
+  $("share").onclick=function(){
+    var d={title:"Lag‘mon 2",text:"Lag‘mon 2 menyusi va dastavka",url:location.href};
+    if(navigator.share)navigator.share(d).catch(function(){});else copy(location.href).then(function(){LM.toast("Havola nusxalandi")},function(){LM.toast(location.href)});
+  };
+
+  /* noodles */
+  var hint=$("hint");hint.innerHTML=LM.icon("hand-grabbing")+"Torting";
+  var np=NoodlePull($("noodles"),{hold:.2,dip:.66,count:11,hit:$("hit"),onGrab:function(){hint.classList.add("off")},onPull:function(){setTimeout(pick,LM.calm()?0:420)}});
+  $("pull").onclick=function(){
+    hint.classList.add("off");
+    var away=$("noodles").getBoundingClientRect().top<-40;
+    if(away)scrollTo({top:0,behavior:LM.calm()?"auto":"smooth"});
+    setTimeout(np.pull,away&&!LM.calm()?600:0);
+  };
+
+  /* embers from the fire, the way the last page had sparkles */
+  if(!LM.calm())(function(){
+    var c=$("embers"),x=c.getContext("2d"),W,H,P=[],d=Math.min(devicePixelRatio||1,2),run=true;
+    function size(){W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+    function mk(i){return{x:Math.random()*W,y:i?Math.random()*H:H+8,r:Math.random()*1.3+.5,v:Math.random()*.5+.18,s:Math.random()*6.28,l:Math.random()*.55+.35}}
+    size();addEventListener("resize",size);for(var i=0;i<(W<600?22:46);i++)P.push(mk(true));
+    (function tick(){
+      if(run){x.clearRect(0,0,W,H);P.forEach(function(p,i){p.y-=p.v;p.s+=.03;p.x+=Math.sin(p.s)*.25;var f=1-p.y/H,a=p.l*(1-f)*(.6+.4*Math.sin(p.s*2));
+        if(f>.98)P[i]=mk();var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);g.addColorStop(0,"rgba(255,150,60,"+Math.max(0,a)+")");g.addColorStop(1,"rgba(255,90,30,0)");x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*4,0,6.283);x.fill()})}
+      requestAnimationFrame(tick)})();
+    document.addEventListener("visibilitychange",function(){run=!document.hidden});
+  })();
+})();
+</script>
+</body>
+</html>

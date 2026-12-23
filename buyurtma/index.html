@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lag‘mon 2 | Onlayn buyurtma</title>
+<meta name="description" content="Lag‘mon 2 dan onlayn buyurtma: taomni tanlang, lag‘monni o‘zingizga moslang va yo‘lda kuzating.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Lag‘mon 2 | Onlayn buyurtma">
+<meta property="og:description" content="Lag‘monni o‘zingizga moslang va buyurtmani yo‘lda kuzating.">
+<meta property="og:image" content="https://sarvarjobmail-sudo.github.io/lagmon-2/assets/img/share.jpg">
+<link rel="icon" href="../assets/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+  body{min-height:100svh}
+  .app{position:relative;width:100%;max-width:480px;margin:0 auto;min-height:100svh;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .top img{width:48px;height:48px;border-radius:50%}
+  .top div{flex:1;min-width:0}
+  .top b{display:block;font-weight:600}
+  .top small{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+  .track{display:none;align-items:center;gap:8px;min-height:48px;padding:12px 16px;border-radius:12px;background:var(--herb);color:#0c1404;font-weight:600;font-size:14px;line-height:20px}
+  .track.on{display:flex}
+
+  /* build your own */
+  .build{position:relative;display:block;width:100%;text-align:left;padding:0 16px;overflow:hidden}
+  .build .bowlwrap{display:block;position:relative;width:118%;margin:-56px 0 0 4%;aspect-ratio:1;pointer-events:none}
+  .build .bowlwrap img{position:absolute;inset:0;width:100%;height:100%;animation:turn 60s linear infinite}
+  @keyframes turn{to{transform:rotate(360deg)}}
+  .build h1{position:relative;z-index:2;font-size:36px;line-height:40px;max-width:320px;padding-top:16px}
+  .build .go{position:absolute;z-index:2;left:16px;bottom:16px;display:inline-flex}
+  @media (hover:hover){.build:hover .go{background:var(--chili-dk)}}
+
+  /* tabs */
+  .tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:#000;scrollbar-width:none;margin-top:24px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{flex:none;min-height:44px;display:flex;align-items:center;padding:8px 16px;border-radius:12px;background:var(--s2);font-weight:600;font-size:14px;line-height:20px;text-decoration:none;transition:background-color .3s var(--ease),color .3s var(--ease)}
+  .tabs a.on{background:var(--ink);color:#181818}
+
+  .cat{padding:24px 16px 0;scroll-margin-top:56px}
+  .cat h2{font-size:24px;line-height:32px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;margin-top:8px}
+  .dish{position:relative;display:flex;flex-direction:column}
+  .dish.wide{grid-column:1/-1}
+  .dish .open{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;text-align:left;flex:1}
+  .dish img{width:100%;aspect-ratio:1/.86;object-fit:cover;transition:transform .5s var(--ease),opacity .3s var(--ease)}
+  .dish.wide img{aspect-ratio:1/.72}
+  @media (hover:hover){.dish .open:hover img{transform:scale(1.04)}}
+  .dish b{display:block;font-weight:600;font-size:16px;line-height:24px}
+  .dish.wide b{font-size:24px;line-height:32px}
+  .dish small{display:block;font-size:14px;line-height:20px;color:var(--mute);margin-top:2px}
+  .buy{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+  .buy .num{font-weight:600;color:var(--noodle)}
+  .step{display:flex;align-items:center;background:var(--s2);border-radius:12px;overflow:hidden}
+  .step button{width:44px;height:44px;display:grid;place-items:center;transition:background-color .3s var(--ease)}
+  .step button:active{background:var(--s4)}
+  .step span{min-width:20px;text-align:center;font-weight:600}
+  .add{width:44px;height:44px;border-radius:12px;background:var(--chili);display:grid;place-items:center;color:#fff;transition:transform .5s var(--ease)}
+  .add:active{transform:scale(.92)}
+  .dish.off img{opacity:.28}
+  .dish.off .num{color:var(--mute)}
+  .gone{font-size:14px;line-height:20px;font-weight:600;color:var(--mute);min-height:44px;display:flex;align-items:center}
+
+  /* cart bar */
+  .bar{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:480px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));z-index:30;transition:transform .6s var(--ease)}
+  .bar.on{transform:translate(-50%,0)}
+  .bar .btn{width:100%;justify-content:space-between}
+  .bar .l{display:flex;align-items:center;gap:12px}
+  .bar.bump .btn{animation:bump .5s var(--ease)}
+  @keyframes bump{40%{transform:scale(1.03)}}
+  .fly{position:fixed;z-index:60;border-radius:50%;pointer-events:none;object-fit:cover}
+
+  /* sheets */
+  dialog{border:0;color:var(--ink);background:#000;width:100%;max-width:480px;height:100svh;max-height:none;margin:0 auto;padding:0;overflow:hidden auto;overscroll-behavior:contain}
+  dialog::backdrop{background:#000}
+  dialog[open]{animation:up .6s var(--ease)}
+  @keyframes up{from{transform:translateY(48px);opacity:0}}
+  .head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#000}
+  .head h2{font-size:20px;line-height:28px;flex:1}
+  .sq{width:48px;height:48px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none}
+  .pad{position:relative;z-index:1;padding:0 16px 24px}
+  .foot{position:sticky;bottom:0;z-index:5;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#000}
+  .foot .btn{width:100%}
+  .foot .btn.two{justify-content:space-between}
+
+  /* builder */
+  .stage{position:relative;width:min(100%,400px,46svh);margin:0 auto;aspect-ratio:1;touch-action:pan-y;cursor:grab}
+  .stage:active{cursor:grabbing}
+  .spin{position:absolute;inset:0;will-change:transform}
+  .spin>*{position:absolute}
+  .spin .b{inset:-10%;width:120%;height:120%;max-width:none;clip-path:circle(40% at 50% 49.8%)}
+  .heat{left:14%;top:14%;width:72%;height:72%;border-radius:50%;background:#e21408;mix-blend-mode:color;opacity:0;transition:opacity .5s var(--ease)}
+  .glow{left:14%;top:14%;width:72%;height:72%;border-radius:50%;background:#7a0a02;mix-blend-mode:multiply;opacity:0;transition:opacity .5s var(--ease)}
+  .topg{opacity:0;transform:translateY(-64px) scale(1.5);transition:transform .7s var(--ease),opacity .3s var(--ease);filter:drop-shadow(0 3px 4px rgba(20,4,0,.6))}
+  .topg.on{opacity:1;transform:none}
+  .q{margin-top:24px}
+  .q h3{display:flex;justify-content:space-between;font-size:16px;line-height:24px;font-weight:600}
+  .q h3 span{color:var(--mute);font-weight:500}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}
+  .seg button{min-height:72px;border-radius:12px;background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;padding:8px 4px;transition:background-color .3s var(--ease)}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#181818}
+  .seg svg.w{width:72px;height:24px}
+  .extras{display:grid;gap:8px;margin-top:12px}
+  .extras button{display:grid;grid-template-columns:48px 1fr auto 24px;align-items:center;gap:12px;min-height:64px;padding:8px 16px 8px 8px;border-radius:12px;background:var(--s1);text-align:left;font-weight:600;transition:background-color .3s var(--ease)}
+  .extras img{width:48px;height:48px;object-fit:contain}
+  .extras .num{color:var(--mute);font-weight:500;font-size:14px;line-height:20px}
+  .extras .i{opacity:.25}
+  .extras button[aria-pressed=true]{background:var(--s3)}
+  .extras button[aria-pressed=true] .i{opacity:1;color:var(--noodle)}
+  .hot{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+  .hot button{height:56px;border-radius:12px;background:var(--s1);display:grid;place-items:center;color:#6d655a;transition:background-color .3s var(--ease),color .3s var(--ease)}
+  .hot button.lit{color:#fff;background:var(--c)}
+
+  /* cart */
+  .line{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+  .line img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+  .line b{display:block;font-weight:600}
+  .line small{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+  .field{display:block;margin-top:16px}
+  .field span{display:block;font-size:14px;line-height:20px;font-weight:600;margin-bottom:8px}
+  .field input{width:100%;height:56px;border-radius:12px;border:1px solid #6b6357;background:var(--s1);padding:0 16px;font-size:16px}
+  .field input::placeholder{color:#a0968a}
+  .field input:focus{outline:3px solid var(--noodle);outline-offset:0;border-color:transparent}
+  .field em{font-style:normal;display:none;font-size:14px;line-height:20px;color:#ff9a8a;margin-top:8px}
+  .field.bad em{display:block}.field.bad input{border-color:#ff7a66}
+  .seg.sm button{min-height:56px;flex-direction:row}
+  .sum{margin-top:24px;background:var(--s1);border-radius:16px;padding:16px;display:grid;gap:8px}
+  .sum div{display:flex;justify-content:space-between}
+  .sum .t{font-size:20px;line-height:28px;font-weight:600}
+  .sum .m{color:var(--mute)}
+
+  /* on the way */
+  .road{padding:0 16px}
+  .road svg{width:100%;height:auto;overflow:visible}
+  .state{font-size:36px;line-height:40px;font-weight:600;text-wrap:balance}
+  .state+p{color:var(--mute);margin-top:8px}
+  .steps{list-style:none;margin-top:24px;display:grid;gap:4px}
+  .steps li{display:flex;align-items:center;gap:12px;min-height:48px;color:#8d8374;font-weight:500;transition:color .3s var(--ease)}
+  .steps li .o{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--s2)}
+  .steps li.done{color:var(--ink)}.steps li.done .o{background:var(--herb);color:#0c1404}
+  .steps li.now{color:var(--ink);font-weight:600}.steps li.now .o{background:var(--noodle);color:#2a1700}
+  .tgm{margin-top:32px}
+  .tgm h3{font-size:18px;line-height:28px}
+  .tgm p{color:var(--mute);font-size:14px;line-height:20px}
+  .msg{margin-top:12px;background:#1d2b3a;border-radius:16px;padding:12px 16px;font-size:14px;line-height:20px;white-space:pre-line}
+  .msg b{color:#6cc0ff;font-weight:600;display:block}
+
+  .side{display:none}
+  @media (min-width:700px){.build .bowlwrap{width:92%;margin:-24px auto 0}}
+  @media (min-width:1000px){
+    body:not(.in){display:grid;grid-template-columns:1fr 480px;max-width:1200px;margin:0 auto;gap:64px}
+    body:not(.in) .side{display:block;position:sticky;top:0;height:100vh;padding:80px 0;align-content:center}
+    .side .nl{max-width:560px}
+    .side p{font-size:20px;line-height:28px;max-width:420px;margin-top:24px;color:var(--mute)}
+    body:not(.in) .app{margin:0}
+    body:not(.in) .bar{left:auto;right:max(0px,calc((100vw - 1200px)/2));transform:translateY(110%)}
+    body:not(.in) .bar.on{transform:none}
+    body:not(.in) dialog{margin:0 max(0px,calc((100vw - 1200px)/2)) 0 auto}
+    body:not(.in) dialog::backdrop{background:rgba(0,0,0,.72)}
+  }
+</style>
+</head>
+<body>
+<aside class="side"><div id="big"></div><p>Mijoz telefonda ko‘radigan sahifa. Taomni tanlang va buyurtma berib ko‘ring.</p></aside>
+<main class="app">
+  <header class="top">
+    <img src="../assets/img/logo.webp" width="48" height="48" alt="">
+    <div><b>Lag‘mon 2</b><small id="topsub">Namuna menyu va narxlar</small></div>
+    <button class="track" id="track" type="button"></button>
+  </header>
+
+  <button class="build" type="button" id="build">
+    <h1>Lag‘monni o‘zingiz yig‘ing</h1>
+    <span class="bowlwrap"><img src="../assets/img/lagmon.webp" width="900" height="900" alt=""></span>
+    <span class="btn red go">Yig‘ishni boshlash</span>
+  </button>
+
+  <nav class="tabs" id="tabs" aria-label="Menyu bo‘limlari"></nav>
+  <div id="menu"></div>
+</main>
+
+<div class="bar" id="bar"><button class="btn red" type="button" id="toCart"><span class="l"></span><span class="num r"></span></button></div>
+
+<dialog id="dBuild" aria-label="Lag‘mon yig‘ish">
+  <div class="head"><button class="sq" data-close aria-label="Orqaga"></button><h2 id="bTitle">Sizning lag‘moningiz</h2></div>
+  <div class="stage" id="stage"><div class="spin" id="spin">
+    <img class="b" src="../assets/img/lagmon.webp" alt="Lag‘mon kosasi, tepadan">
+    <div class="glow" id="glow"></div><div class="heat" id="heat"></div>
+    <img class="topg" id="g-herb" src="../assets/img/top-herb.webp" alt="" style="left:23%;top:23%;width:54%">
+    <img class="topg" id="g-chili" src="../assets/img/top-chili.webp" alt="" style="left:26%;top:27%;width:46%">
+    <img class="topg" id="g-beef" src="../assets/img/top-beef.webp" alt="" style="left:46%;top:24%;width:28%">
+    <img class="topg" id="g-egg" src="../assets/img/top-egg.webp" alt="" style="left:27%;top:50%;width:30%">
+  </div></div>
+  <div class="pad">
+    <div class="q" style="margin-top:8px"><h3>Achchiqligi <span id="hotName"></span></h3><div class="hot" id="hot"></div></div>
+    <div class="q"><h3>Xamir qalinligi</h3><div class="seg" id="thick"></div></div>
+    <div class="q"><h3>Ustiga</h3><div class="extras" id="extras"></div></div>
+  </div>
+  <div class="foot"><button class="btn red two" type="button" id="addBuilt"><span>Savatga qo‘shish</span><span class="num"></span></button></div>
+</dialog>
+
+<dialog id="dDish" aria-labelledby="ddName">
+  <div class="head"><button class="sq" data-close aria-label="Orqaga"></button><h2 id="ddName"></h2></div>
+  <div class="pad"><img id="ddImg" alt="" width="900" height="900"><p id="ddDesc" style="font-size:18px;line-height:28px"></p></div>
+  <div class="foot"><button class="btn red two" type="button" id="ddAdd"><span>Savatga qo‘shish</span><span class="num"></span></button></div>
+</dialog>
+
+<dialog id="dCart" aria-label="Savat">
+  <div class="head"><button class="sq" data-close aria-label="Orqaga"></button><h2>Savat</h2></div>
+  <form class="pad" id="form" novalidate>
+    <div id="lines"></div>
+    <div class="seg sm" id="how" style="margin-top:16px"></div>
+    <label class="field" id="fAddr"><span>Manzil</span><input id="addr" autocomplete="street-address" placeholder="Ko‘cha, uy, mo‘ljal"><em>Kuryer topishi uchun manzilni yozing.</em></label>
+    <label class="field" id="fTel"><span>Telefon</span><input id="tel" class="num" type="tel" inputmode="tel" autocomplete="tel" value="+998 "><em>Raqam to‘liq emas. Namuna: +998 90 123 45 67</em></label>
+    <div class="field"><span>To‘lov</span><div class="seg sm" id="pay" style="margin-top:0"></div></div>
+    <div class="sum num" id="sum"></div>
+  </form>
+  <div class="foot"><button class="btn red two" type="submit" form="form" id="send"><span>Buyurtma berish</span><span class="num"></span></button></div>
+</dialog>
+
+<dialog id="dRoad" aria-label="Buyurtma holati">
+  <div class="head"><button class="sq" data-close aria-label="Menyuga qaytish"></button><h2 id="rNo"></h2></div>
+  <div class="road" id="road"></div>
+  <div class="pad" style="padding-top:24px">
+    <div class="state" id="rState" role="status"></div><p id="rSub"></p>
+    <ol class="steps" id="rSteps"></ol>
+    <section class="tgm" id="tgm"><h3>Kafega shunday xabar boradi</h3><p>Telegram guruhga, buyurtma berilgan zahoti</p><div class="msg" id="msg"></div></section>
+  </div>
+</dialog>
+
+<script src="../assets/shared.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+<script src="app.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+</body>
+</html>
