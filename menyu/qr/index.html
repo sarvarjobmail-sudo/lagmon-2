@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lag‘mon 2 | Stol uchun QR kartalar</title>
+<meta name="description" content="Har bir stol uchun QR kod. Mehmon skanerlaydi, menyu ochiladi.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Lag‘mon 2 | Stol uchun QR kartalar">
+<meta property="og:description" content="Mehmon kamerani tutadi, menyu shu zahoti ochiladi.">
+<meta property="og:image" content="https://sarvarjobmail-sudo.github.io/lagmon-2/assets/img/share-qr.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../assets/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  body{background:#181818;overflow-x:hidden}
+  .top{max-width:1200px;margin:0 auto;padding:32px 16px 24px;display:grid;gap:24px}
+  .top h1{font-size:36px;line-height:40px;max-width:680px}
+  .top p{font-size:18px;line-height:28px;color:var(--mute);margin-top:8px;max-width:680px}
+  .do{display:flex;gap:8px;align-items:center}
+  .do .btn{padding-inline:16px;gap:8px;white-space:nowrap}
+  .step{display:flex;align-items:center;background:var(--s3);border-radius:16px;min-height:56px;padding:4px}
+  .step button{width:48px;height:48px;border-radius:12px;display:grid;place-items:center}
+  .step button:active{background:var(--s4)}
+  .step output{flex:1;min-width:88px;text-align:center;font-weight:600}
+  .grid{max-width:1200px;margin:0 auto;padding:0 16px 64px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:24px}
+
+  /* one card, A6. Every size inside is a share of the card width, so screen and print match */
+  .card{container-type:inline-size;position:relative;display:block;aspect-ratio:105/148.5;background:#000;color:var(--ink);border-radius:16px;overflow:hidden;text-decoration:none;transition:transform .5s var(--ease)}
+  @media (hover:hover){.card:hover{transform:translateY(-4px)}}
+  .card:active{transform:scale(.98)}
+  .no{position:absolute;left:8cqw;top:7cqw;display:flex;align-items:flex-end;gap:3cqw;font-size:8cqw;line-height:1;font-weight:600}
+  .no .nl{height:23cqw;width:auto}
+  .no span{padding-bottom:1.4cqw}
+  .card>img.lg{position:absolute;right:6cqw;top:6cqw;width:22cqw;height:22cqw;border-radius:50%}
+  /* bowl and noodles are one flat picture: layered masks break in some print engines */
+  .art{position:absolute;left:0;bottom:0;width:100cqw;max-width:none}
+  .qr{position:absolute;left:21cqw;top:34cqw;width:58cqw;height:58cqw;background:#fff8ec;border-radius:5cqw;padding:6cqw}
+  .qr svg{display:block;width:100%;height:100%}
+  .say{position:absolute;left:0;right:0;bottom:4cqw;text-align:center;font-size:5.6cqw;line-height:1.25;font-weight:600;padding:0 6cqw}
+  .say small{display:block;font-size:4cqw;line-height:1.4;font-weight:500;color:#e9ddc9}
+  .shade{position:absolute;left:0;right:0;bottom:0;height:19cqw;background:rgba(0,0,0,.86)}
+
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:none}
+    .top,.toast{display:none!important}
+    .grid{display:block;padding:0;max-width:none;font-size:0}
+    .card{display:inline-block;vertical-align:top;width:105mm;height:148.4mm;border-radius:0;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .card::after{content:"";position:absolute;inset:0;border:.2mm dashed #8b847b}
+    .card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Har stolga bitta karta</h1><p>Mehmon kamerani tutadi, menyu telefonida ochiladi. Ilova o‘rnatish kerak emas. Kartani bosib ham ko‘rishingiz mumkin.</p></div>
+  <div class="do"><div class="step" role="group" aria-label="Stollar soni"><button type="button" id="less" aria-label="Kamaytirish"></button><output id="count" class="num"></output><button type="button" id="more" aria-label="Ko‘paytirish"></button></div><button class="btn red" type="button" id="print"></button></div>
+</header>
+<main class="grid" id="grid"></main>
+<script src="../../assets/shared.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+<script src="../../assets/qrcode.js" onerror="sessionStorage.again||(sessionStorage.again=1,location.reload())"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},n=12;
+  $("less").innerHTML=LM.icon("minus");$("more").innerHTML=LM.icon("plus");$("print").innerHTML=LM.icon("printer")+"Chop etish";
+  function url(t){var u=new URL("../",location.href);u.search="?stol="+t;u.hash="";return u.href}
+
+  /* real QR code, dark dots joined downwards into noodles; corner squares stay solid so cameras lock on fast */
+  function code(text){
+    var q=qrcode(0,"M");q.addData(text);q.make();var N=q.getModuleCount(),d="",c,r;
+    function eye(r,c){return(r<7&&c<7)||(r<7&&c>=N-7)||(r>=N-7&&c<7)}
+    for(c=0;c<N;c++)for(r=0;r<N;r++){if(!q.isDark(r,c)||eye(r,c))continue;var e=r;while(e+1<N&&q.isDark(e+1,c)&&!eye(e+1,c))e++;d+="M"+(c+.5)+" "+(r+.5)+"V"+(e+.5+(e===r?.001:0));r=e}
+    var eyes=[[0,0],[N-7,0],[0,N-7]].map(function(p){return'<rect x="'+(p[0]+.5)+'" y="'+(p[1]+.5)+'" width="6" height="6" rx="1.6" fill="none" stroke="#1a0a02"/><rect x="'+(p[0]+2)+'" y="'+(p[1]+2)+'" width="3" height="3" rx=".8" fill="#b02116"/>'}).join("");
+    return'<svg viewBox="0 0 '+N+" "+N+'" role="img" aria-label="QR kod"><path d="'+d+'" fill="none" stroke="#1a0a02" stroke-width=".92" stroke-linecap="round"/>'+eyes+"</svg>";
+  }
+  function card(t){
+    return'<a class="card" href="'+url(t)+'" aria-label="'+t+' stol menyusi"><span class="no">'+LM.lettering(String(t),{gold:true})+'<span>stol</span></span><img class="lg" src="../../assets/img/logo.png" width="512" height="512" alt=""><img class="art" src="../../assets/img/karta.jpg" width="1240" height="712" alt=""><span class="qr">'+code(url(t))+'</span><span class="shade"></span><span class="say">Kamerani tuting, menyu ochiladi<small>Наведите камеру, откроется меню</small></span></a>';
+  }
+  function draw(){var h="";for(var i=1;i<=n;i++)h+=card(i);$("grid").innerHTML=h;$("count").textContent=n+" ta stol";$("less").disabled=n<=1;$("more").disabled=n>=60}
+  $("less").onclick=function(){n--;draw()};$("more").onclick=function(){n++;draw()};$("print").onclick=function(){print()};
+  draw();
+})();
+</script>
+</body>
+</html>
